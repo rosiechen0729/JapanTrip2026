@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日本之旅">
+<meta name="theme-color" content="#D0021B">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Japan Trip 2026 🗾</title>
+<style>
+  :root {
+    --red: #D0021B;
+    --pink: #FFE4E8;
+    --green: #2D7D4F;
+    --gold: #F5C518;
+    --indigo: #1E2161;
+    --bg: #F5F5F7;
+    --card: #FFFFFF;
+    --text: #1C1C1E;
+    --sub: #6C6C70;
+    --border: #E5E5EA;
+    --safe-top: env(safe-area-inset-top);
+    --safe-bottom: env(safe-area-inset-bottom);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, 'PingFang TC', sans-serif; background: var(--bg);
+         color: var(--text); max-width: 430px; margin: 0 auto; overflow-x: hidden; }
+
+  /* NAV BAR */
+  .navbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 430px; background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(20px); border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 8px 0 calc(8px + var(--safe-bottom)); z-index: 100; }
+  .nav-item { display: flex; flex-direction: column; align-items: center;
+              gap: 3px; cursor: pointer; padding: 4px 12px;
+              color: var(--sub); font-size: 10px; transition: color 0.2s; }
+  .nav-item.active { color: var(--red); }
+  .nav-item svg { width: 24px; height: 24px; }
+
+  /* PAGES */
+  .page { display: none; padding: calc(var(--safe-top) + 56px) 16px calc(90px + var(--safe-bottom));
+          min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* TOP HEADER */
+  .top-header { position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+                width: 100%; max-width: 430px; background: rgba(255,255,255,0.92);
+                backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
+                padding: calc(var(--safe-top) + 12px) 16px 12px; z-index: 99; }
+  .top-header h1 { font-size: 17px; font-weight: 700; color: var(--text); }
+  .top-header p  { font-size: 12px; color: var(--sub); margin-top: 1px; }
+
+  /* CARDS */
+  .card { background: var(--card); border-radius: 16px; padding: 16px;
+          margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .card-row { display: flex; gap: 12px; align-items: flex-start; }
+  .card-icon { width: 44px; height: 44px; border-radius: 12px; display: flex;
+               align-items: center; justify-content: center; font-size: 22px;
+               flex-shrink: 0; }
+  .card-content { flex: 1; min-width: 0; }
+  .card-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .card-sub { font-size: 13px; color: var(--sub); line-height: 1.4; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 20px;
+         font-size: 11px; font-weight: 600; margin-right: 4px; margin-top: 4px; }
+
+  /* COUNTDOWN */
+  .countdown-card { background: linear-gradient(135deg, var(--red), #FF6B6B);
+                    color: white; border-radius: 20px; padding: 20px;
+                    margin-bottom: 16px; text-align: center; }
+  .countdown-days { font-size: 64px; font-weight: 800; line-height: 1; }
+  .countdown-label { font-size: 15px; opacity: 0.9; margin-top: 4px; }
+  .countdown-dates { font-size: 13px; opacity: 0.75; margin-top: 6px; }
+  .countdown-grid { display: grid; grid-template-columns: repeat(3, 1fr);
+                    gap: 8px; margin-top: 12px; }
+  .countdown-stat { background: rgba(255,255,255,0.2); border-radius: 10px; padding: 8px; }
+  .countdown-stat-num { font-size: 20px; font-weight: 700; }
+  .countdown-stat-lab { font-size: 10px; opacity: 0.85; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 36px; }
+  .timeline::before { content: ''; position: absolute; left: 14px; top: 0; bottom: 0;
+                      width: 2px; background: var(--border); }
+  .tl-item { position: relative; margin-bottom: 8px; cursor: pointer; }
+  .tl-dot { position: absolute; left: -28px; top: 14px; width: 12px; height: 12px;
+            border-radius: 50%; border: 2px solid white;
+            box-shadow: 0 0 0 2px var(--border); background: var(--sub); }
+  .tl-dot.today { background: var(--red); box-shadow: 0 0 0 3px rgba(208,2,27,0.25); }
+  .tl-dot.done  { background: var(--green); }
+  .tl-card { background: var(--card); border-radius: 14px; padding: 12px 14px;
+             box-shadow: 0 1px 4px rgba(0,0,0,0.06); transition: transform 0.15s; }
+  .tl-card:active { transform: scale(0.98); }
+  .tl-day  { font-size: 11px; color: var(--sub); font-weight: 500; }
+  .tl-city { font-size: 14px; font-weight: 700; margin-top: 1px; }
+  .tl-theme{ font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .tl-badge{ float: right; font-size: 18px; }
+
+  /* DAY DETAIL */
+  .day-header { background: linear-gradient(135deg, var(--indigo), #3A3F8F);
+                color: white; border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+  .day-header h2 { font-size: 22px; font-weight: 800; }
+  .day-header p  { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+  .day-theme { background: rgba(255,255,255,0.2); border-radius: 8px;
+               padding: 6px 10px; display: inline-block; font-size: 13px; margin-top: 8px; }
+
+  .activity-item { background: var(--card); border-radius: 14px; margin-bottom: 10px;
+                   overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .act-header { display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer; }
+  .act-time { font-size: 12px; color: var(--sub); width: 42px; flex-shrink: 0; text-align: right; }
+  .act-icon-wrap { width: 40px; height: 40px; border-radius: 10px; display: flex;
+                   align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .act-name { font-size: 14px; font-weight: 600; flex: 1; }
+  .act-chevron { font-size: 12px; color: var(--sub); transition: transform 0.2s; }
+  .act-chevron.open { transform: rotate(90deg); }
+  .act-body { padding: 0 14px 14px; display: none; border-top: 1px solid var(--border); padding-top: 12px; }
+  .act-body.open { display: block; }
+  .act-desc { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 8px; }
+  .act-tip  { background: #FFF9E6; border-radius: 8px; padding: 8px 10px;
+              font-size: 12px; color: #7A5C00; margin-bottom: 8px; }
+  .map-btn  { display: flex; align-items: center; gap: 6px; background: var(--red);
+              color: white; border: none; border-radius: 10px; padding: 8px 14px;
+              font-size: 13px; font-weight: 600; cursor: pointer; width: 100%;
+              justify-content: center; margin-top: 4px; }
+
+  /* TYPE COLORS */
+  .type-attraction { background: #FFE4E8; }
+  .type-food       { background: #FFF3E0; }
+  .type-transport  { background: #E8EAF6; }
+  .type-hotel      { background: #E8F5E9; }
+  .type-shopping   { background: #F3E5F5; }
+  .tag-attraction  { background: #FFE4E8; color: #B71C1C; }
+  .tag-food        { background: #FFF3E0; color: #E65100; }
+  .tag-transport   { background: #E8EAF6; color: #1A237E; }
+  .tag-hotel       { background: #E8F5E9; color: #1B5E20; }
+  .tag-shopping    { background: #F3E5F5; color: #4A148C; }
+
+  /* WEATHER */
+  .weather-hero { background: linear-gradient(135deg, #1565C0, #42A5F5);
+                  color: white; border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+  .w-city { font-size: 13px; opacity: 0.8; }
+  .w-temp { font-size: 52px; font-weight: 300; line-height: 1; margin: 4px 0; }
+  .w-desc { font-size: 16px; font-weight: 600; }
+  .w-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 12px; }
+  .w-stat { background: rgba(255,255,255,0.2); border-radius: 10px; padding: 8px; text-align: center; }
+  .w-stat-val { font-size: 18px; font-weight: 700; }
+  .w-stat-lab { font-size: 10px; opacity: 0.85; }
+  .tip-card { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+              display: flex; gap: 10px; align-items: flex-start; }
+  .tip-card.rain   { background: #E3F2FD; }
+  .tip-card.wear   { background: #FFF3E0; }
+  .tip-card.warn   { background: #FFEBEE; }
+  .tip-icon { font-size: 24px; flex-shrink: 0; }
+  .tip-text h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .tip-text p  { font-size: 13px; color: var(--sub); line-height: 1.5; }
+
+  /* MAP */
+  .map-section h3 { font-size: 17px; font-weight: 700; margin: 16px 0 10px; }
+  .map-list-item  { background: var(--card); border-radius: 14px; padding: 14px;
+                    margin-bottom: 8px; display: flex; justify-content: space-between;
+                    align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .map-list-left h4 { font-size: 14px; font-weight: 600; }
+  .map-list-left p  { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .map-open-btn { background: var(--red); color: white; border: none; border-radius: 8px;
+                  padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+  /* ALTERNATIVES */
+  .alt-filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+                margin-bottom: 12px; scrollbar-width: none; }
+  .alt-filter::-webkit-scrollbar { display: none; }
+  .filter-btn { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+                background: white; font-size: 13px; cursor: pointer; font-weight: 500;
+                transition: all 0.2s; }
+  .filter-btn.active { background: var(--red); color: white; border-color: var(--red); }
+  .alt-card { background: var(--card); border-radius: 14px; padding: 14px;
+              margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+              display: flex; justify-content: space-between; align-items: flex-start; }
+  .alt-left h4 { font-size: 14px; font-weight: 600; }
+  .alt-left p  { font-size: 12px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
+  .alt-right   { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .bookmark-btn { background: none; border: none; font-size: 20px; cursor: pointer; padding: 0; }
+
+  /* SECTION TITLES */
+  .section-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .section-sub   { font-size: 13px; color: var(--sub); margin-bottom: 16px; }
+
+  /* ACCOMMODATION BANNER */
+  .hotel-banner { background: linear-gradient(135deg, #2D7D4F, #52B788);
+                  color: white; border-radius: 14px; padding: 14px; margin-bottom: 12px;
+                  display: flex; gap: 12px; align-items: center; }
+  .hotel-banner-icon { font-size: 28px; }
+  .hotel-banner h4 { font-size: 14px; font-weight: 700; }
+  .hotel-banner p  { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+  /* TRANSPORT CONNECTOR */
+  .transport-connector { display: flex; align-items: center; gap: 8px;
+                         padding: 6px 14px; color: var(--sub); }
+  .tc-line { flex: 1; height: 1px; background: var(--border); }
+  .tc-text { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+
+  /* BACK BTN */
+  .back-btn { display: flex; align-items: center; gap: 4px; color: var(--red);
+              font-size: 15px; font-weight: 500; cursor: pointer; margin-bottom: 12px;
+              background: none; border: none; padding: 0; }
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<div class="top-header" id="topHeader">
+  <h1 id="pageTitle">🗾 日本之旅 2026</h1>
+  <p id="pageSubtitle">9月6日 — 9月19日</p>
+</div>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+
+  <!-- Countdown -->
+  <div class="countdown-card" id="countdownCard">
+    <div class="countdown-days" id="countdownDays">—</div>
+    <div class="countdown-label" id="countdownLabel">距離出發</div>
+    <div class="countdown-dates">2026年9月6日 — 9月19日 · 14天</div>
+    <div class="countdown-grid">
+      <div class="countdown-stat"><div class="countdown-stat-num">4</div><div class="countdown-stat-lab">個城市</div></div>
+      <div class="countdown-stat"><div class="countdown-stat-num">14</div><div class="countdown-stat-lab">天行程</div></div>
+      <div class="countdown-stat"><div class="countdown-stat-num">3</div><div class="countdown-stat-lab">份住宿</div></div>
+    </div>
+  </div>
+
+  <!-- Quick Info -->
+  <div class="card">
+    <div class="card-row">
+      <div class="card-icon" style="background:#FFE4E8;">✈️</div>
+      <div class="card-content">
+        <div class="card-title">旅程路線</div>
+        <div class="card-sub">東京（澀谷）→ 箱根 → 京都 → 大阪</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accommodations -->
+  <div class="section-title">住宿資訊</div>
+  <div class="section-sub">3個住宿地點</div>
+
+  <div class="card">
+    <div class="card-row">
+      <div class="card-icon" style="background:#E8F5E9;">🛋️</div>
+      <div class="card-content">
+        <div class="card-title">Flat in Shibuya</div>
+        <div class="card-sub">9/6（日）— 9/11（五）· 5晚<br>Check-in 16:00後 · Check-out 10:00前</div>
+        <span class="tag tag-hotel">東京・澀谷</span>
+      </div>
+    </div>
+    <button class="map-btn" style="margin-top:10px" onclick="openMap('1-chome-29-5 Honmachi Shibuya Tokyo')">
+      📍 在 Google Maps 開啟
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div class="card-icon" style="background:#FFF3E0;">🏯</div>
+      <div class="card-content">
+        <div class="card-title">Yushintei</div>
+        <div class="card-sub">9/11（五）— 9/12（六）· 1晚 · ¥160<br>箱根・Hakone</div>
+        <span class="tag tag-attraction">箱根</span>
+        <span class="tag" style="background:#E8F5E9;color:#1B5E20;">免費取消</span>
+      </div>
+    </div>
+    <button class="map-btn" style="margin-top:10px" onclick="openMap('Yushintei Hakone')">
+      📍 在 Google Maps 開啟
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div class="card-icon" style="background:#E8EAF6;">🏨</div>
+      <div class="card-content">
+        <div class="card-title">MADOKA Kyoto Station West</div>
+        <div class="card-sub">9/12（六）— 9/15（二）· 3晚<br>Check-in 15:00後 · Check-out 10:00前</div>
+        <span class="tag tag-transport">京都</span>
+      </div>
+    </div>
+    <button class="map-btn" style="margin-top:10px" onclick="openMap('188-1 Kaikojich Kyoto Station West')">
+      📍 在 Google Maps 開啟
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div class="card-icon" style="background:#FCE4EC;">🏠</div>
+      <div class="card-content">
+        <div class="card-title">House in Osaka（Hachi）</div>
+        <div class="card-sub">9/15（二）— 9/19（六）· 4晚<br>Check-in 15:00後 · Check-out 11:00前</div>
+        <span class="tag tag-food">大阪</span>
+      </div>
+    </div>
+    <button class="map-btn" style="margin-top:10px" onclick="openMap('Shimodera 3 Chome 14 Naniwa Ward Osaka')">
+      📍 在 Google Maps 開啟
+    </button>
+  </div>
+
+  <!-- Quick Timeline -->
+  <div class="section-title" style="margin-top:8px">行程快覽</div>
+  <div class="section-sub">點擊查看每日詳情</div>
+  <div class="timeline" id="homeTimeline"></div>
+</div>
+
+<!-- PAGE: ITINERARY -->
+<div class="page" id="page-itinerary">
+  <div id="itineraryList"></div>
+</div>
+
+<!-- PAGE: DAY DETAIL -->
+<div class="page" id="page-day">
+  <button class="back-btn" onclick="backToItinerary()">‹ 返回行程列表</button>
+  <div id="dayDetailContent"></div>
+</div>
+
+<!-- PAGE: WEATHER -->
+<div class="page" id="page-weather">
+  <div class="section-title">天氣資訊</div>
+  <div class="section-sub">9月日本各城市天氣參考</div>
+  <div id="weatherContent"></div>
+</div>
+
+<!-- PAGE: MAP -->
+<div class="page" id="page-map">
+  <div class="section-title">地圖總覽</div>
+  <div class="section-sub">點擊地點直接開啟 Google Maps 導航</div>
+  <div id="mapContent"></div>
+</div>
+
+<!-- PAGE: ALTERNATIVES -->
+<div class="page" id="page-alt">
+  <div class="section-title">備選景點</div>
+  <div class="section-sub">來自你的 Google Maps 清單精選</div>
+  <div class="alt-filter" id="altFilter"></div>
+  <div id="altContent"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-item active" onclick="showPage('home',this)">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    首頁
+  </div>
+  <div class="nav-item" onclick="showPage('itinerary',this)">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    行程
+  </div>
+  <div class="nav-item" onclick="showPage('weather',this)">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c
